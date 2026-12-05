@@ -90,4 +90,3 @@ async def run_agent(task_prompt: str, tools: WorkspaceTools, llm: LLMClient, tra
 
     tracer.finish(total_tokens=total_tokens, failure_mode=failure_mode)
     return failure_mode
-        

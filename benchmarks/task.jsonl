@@ -1,0 +1,3 @@
+{"task_id": "01_binary_search", "workspace": "benchmarks/workspaces/01_binary_search", "prompt": "Fix the bug in binary_search.py so all tests in test_binary_search.py pass."}
+{"task_id": "02_palindrome", "workspace": "benchmarks/workspaces/02_palindrome", "prompt": "Fix the bug in palindrome.py so all tests in test_palindrome.py pass."}
+{"task_id": "03_lru_cache", "workspace": "benchmarks/workspaces/03_lru_cache", "prompt": "Fix the bug in lru.py so all tests in test_lru.py pass."}
