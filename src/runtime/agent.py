@@ -1,4 +1,5 @@
 import json
+from .cache import ToolCache
 from typing import Any
 from pydantic import ValidationError
 
@@ -43,6 +44,8 @@ async def run_agent(task_prompt: str, tools: WorkspaceTools, llm: LLMClient, tra
     turn = 0
     total_tokens = 0
     failure_mode = FailureMode.NONE
+    cache = ToolCache() if config.use_cache else None
+    cacheable = {ToolName.LIST_FILES, ToolName.READ_FILE, ToolName.RUN_PYTEST}
 
     while turn < config.max_turns:
         with tracer.span(SpanType.LLM, {"turn": turn, "messages": messages}) as s:
@@ -59,7 +62,17 @@ async def run_agent(task_prompt: str, tools: WorkspaceTools, llm: LLMClient, tra
         if call.tool == ToolName.FINISH: break
         try:
             with tracer.span(SpanType.TOOL, {"tool": str(call.tool), "args": call.args}) as s:
-                result = _execute_tool(tools, call)
+                if cache is not None and call.tool in cacheable:
+                    hit, cached_val = cache.get(str(call.tool), call.args)
+                    if hit:
+                        result = cached_val
+                    else:
+                        result = _execute_tool(tools, call)
+                        cache.set(str(call.tool), call.args, result)
+                else:
+                    result = _execute_tool(tools, call)
+                    if cache is not None and call.tool == ToolName.APPLY_PATCH:
+                        cache.invalidate()
                 s.output_json = json.dumps(result, default=str)
         except ToolTimeoutError:
             failure_mode = FailureMode.TOOL_TIMEOUT
