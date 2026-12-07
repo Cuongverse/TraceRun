@@ -4,6 +4,7 @@ from pathlib import Path
 from src.runtime.guardrails import ToolTimeoutError
 from src.runtime.tools import WorkspaceTools
 
+
 def grade_workspace(workspace_dir: Path, timeout_s: float = 5.0) -> float:
     tools = WorkspaceTools(workspace_dir, timeout_s=timeout_s)
     try:

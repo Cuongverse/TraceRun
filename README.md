@@ -2,16 +2,16 @@
 
 **A lightweight, deterministic AI agent runtime, SQLite flight recorder, and run-comparison benchmark harness in pure Python.**
 
-TraceRun is built to make AI agent behavior **observable, reproducible, and measurable**. Instead of treating an agent as a black box, TraceRun records every LLM call and tool execution as structured spans in SQLite, measures real streaming latency (**TTFT** and **TPOT**), enforces strict sandbox/schema guardrails, and lets you A/B-test prompt strategies, models, or caching configs across a curated suite of Python bug-fix benchmarks.
+TraceRun is built to make AI agent behavior **observable, reproducible, and measurable**. Instead of treating an agent as a black box, TraceRun records every LLM call and tool execution as structured spans in SQLite, measures real streaming latency TTFT and TPOT, enforces strict sandbox guardrails, and lets you A/B-test prompt strategies, models, or caching configs across a curated suite of Python bug-fix benchmarks.
 
 ---
 
 ## Key Capabilities
 
-* **Deterministic ReAct Runtime (`src/runtime/`)** — Bounded `Thought -> Tool Call -> Observation` loop with strict Pydantic tool-call validation, automated failure classification (`INVALID_JSON`, `MAX_TURNS`, `TOOL_TIMEOUT`), and an optional SHA-256 caching layer for repeated tool/LLM calls.
+* **Deterministic ReAct Runtime (`src/runtime/`)** — Bounded `Thought -> Tool Call -> Observation` loop with strict Pydantic tool-call validation, automated failure classification (`INVALID_JSON`, `MAX_TURNS`, `TOOL_TIMEOUT`), and an optional SHA-256 caching layer for repeated tool or LLM calls.
 * **Streaming Latency Profiling** — Async LLM client (`openai` / `ollama` compatible) capturing exact **Time-to-First-Token (TTFT)**, **Time-per-Output-Token (TPOT)**, total latency, and token usage.
 * **Sandboxed Tool Execution** — Workspace-restricted file inspection, patching, and `pytest` execution wrapped in `subprocess.run(..., timeout=5)` so infinite loops or path-traversal attempts cannot hang or escape the runtime.
-* **SQLite "Flight Recorder" (`src/telemetry/`)** — Zero-infrastructure span-level telemetry persisted in a local SQLite database (`runs` and `spans` tables) via a crash-safe context manager.
+* **SQLite "Flight Recorder" (`src/telemetry/`)** — Zero-infrastructure span-level telemetry persisted in a local SQLite database: `runs` and `spans` tables via a crash-safe context manager.
 * **Automated Benchmark Harness (`src/eval/`)** — Reproducible CLI runner comparing **Config A vs. Config B** across 15+ self-contained buggy Python repositories, auto-graded via `pytest`.
 * **Interactive Trace & Comparison UI (`ui/app.py`)** — Streamlit dashboard featuring a **Config Leaderboard** (Pass %, Avg Turns, p50/p95 Latency, Tokens), **Trace Waterfall** (per-turn LLM vs. tool span breakdown), and **Failure Mode Breakdown**.
 
@@ -78,21 +78,20 @@ Tracks every individual LLM call or tool invocation inside a run.
 | `step_idx` | `INTEGER` | Zero-based chronological step index within the run |
 | `span_type` | `TEXT` | `"llm"` or `"tool"` |
 | `input_json` | `TEXT` | Serialized prompt/messages or tool arguments |
-| `output_json` | `TEXT` | Serialized model response, token/TTFT metrics, or tool output |
+| `output_json` | `TEXT` | Serialized model response, token or TTFT metrics, or tool output |
 | `latency_ms` | `REAL` | Monotonic duration captured via `time.perf_counter()` |
 | `error` | `TEXT` | Captured exception or timeout message, if any |
 
 ---
 
-## Benchmark Results
+## Local Benchmark Results
 
-> [!NOTE]
-> Benchmark numbers and Streamlit Trace Waterfall screenshot will be populated here once the Day 5–7 evaluation suite is complete.
+Evaluated locally with **Ollama (`qwen3.5:4b`)** across my Python bug-fix benchmark suite (`max_turns=10`, `tool_timeout_s=5.0`):
 
-| Config | Model | Cache | Pass Rate | Avg Turns | p50 Latency (ms) | p95 Latency (ms) | Total Tokens |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `config_a_baseline` | *TBD* | Off | *TBD* | *TBD* | *TBD* | *TBD* | *TBD* |
-| `config_b_reflection` | *TBD* | On | *TBD* | *TBD* | *TBD* | *TBD* | *TBD* |
+| Config | Model | Cache | Runs | Pass Rate | Avg Turns | p50 Latency (ms) | p95 Latency (ms) | Total Tokens |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `config_a_no_cache` | `qwen3.5:4b` | Off | 27 | **85.2%** | 6.78 | 120,106.0 | 318,683.7 | 172,596 |
+| `config_b_cached` | `qwen3.5:4b` | On | 27 | **81.5%** | 6.63 | 128,764.7 | 407,614.7 | 168,837 |
 
 ---
 
@@ -177,18 +176,6 @@ make ui            # or: uv run streamlit run ui/app.py
 docker build -t tracerun .
 docker run --rm -p 8501:8501 --env-file .env tracerun
 ```
-
----
-
-## 7-Day Build Roadmap
-
-- [ ] **Day 1 — Telemetry Schema & SQLite Storage:** `pyproject.toml`, `models.py`, `db.py`, and `tracer.py`.
-- [ ] **Day 2 — Sandboxed Tools & Guardrails:** Workspace-safe `list_files`, `read_file`, `apply_patch`, `run_pytest` with timeouts.
-- [ ] **Day 3 — Core Agent Loop & Latency Profiling:** Async streaming `llm_client.py` (TTFT/TPOT) and Pydantic-validated `agent.py`.
-- [ ] **Day 4 — Deterministic Caching Layer:** SHA-256 `(tool_name, sorted_args)` cache with `use_cache` toggle.
-- [ ] **Day 5 — Benchmark Dataset & Eval Harness:** 15 buggy Python tasks in `benchmarks/workspaces/`, `runner.py`, and `grader.py`.
-- [ ] **Day 6 — Streamlit Trace & Comparison UI:** Leaderboard, Trace Waterfall, and Failure Mode chart in `ui/app.py`.
-- [ ] **Day 7 — Tests, Docker & Final Benchmark:** Unit test suite, `Dockerfile`, `Makefile`, and populated benchmark table.
 
 ---
 

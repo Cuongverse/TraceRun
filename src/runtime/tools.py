@@ -3,6 +3,7 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+
 from .guardrails import ToolTimeoutError, resolve_safe_path
 
 
@@ -43,6 +44,7 @@ class WorkspaceTools:
         try:
             proc = subprocess.run(
                 [sys.executable, "-m", "pytest", "-q"],
+                check=False, 
                 cwd=self.workspace_root,
                 capture_output=True,
                 text=True,

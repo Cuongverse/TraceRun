@@ -1,11 +1,13 @@
-from contextlib import contextmanager
+import json
 import sqlite3
 import time
-import json
-from typing import Any, Iterator
+from collections.abc import Iterator
+from contextlib import contextmanager
+from typing import Any
 
 from .db import insert_run, insert_span, update_run
 from .models import FailureMode, Run, Span, SpanType
+
 
 class Tracer:
     def __init__(self, conn: sqlite3.Connection, run: Run):

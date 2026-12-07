@@ -1,16 +1,15 @@
 import asyncio
 import json
 import os
-from pathlib import Path
 import shutil
 import tempfile
+from pathlib import Path
 
 from src.eval.grader import grade_workspace
 from src.runtime.agent import run_agent
 from src.runtime.guardrails import RuntimeConfig
 from src.runtime.llm_client import LLMClient
 from src.runtime.tools import WorkspaceTools
-from src.telemetry import tracer
 from src.telemetry.db import init_db, update_run
 from src.telemetry.models import Run
 from src.telemetry.tracer import Tracer

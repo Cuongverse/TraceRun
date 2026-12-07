@@ -1,6 +1,8 @@
 from enum import StrEnum, auto
 from uuid import uuid4
+
 from pydantic import BaseModel, Field
+
 
 class FailureMode(StrEnum):
     NONE = "NONE"

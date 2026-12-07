@@ -56,4 +56,3 @@ class LLMClient:
                            completion_tokens=completion_tokens,
                            total_tokens=total_tokens,
                            )
-                    

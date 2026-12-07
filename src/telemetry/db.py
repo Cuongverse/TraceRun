@@ -1,6 +1,8 @@
-from pathlib import Path
-from .models import *
 import sqlite3
+from pathlib import Path
+
+from .models import *
+
 
 def get_connection(db_path: str | Path = "tracerun.db") -> sqlite3.Connection:
     if str(db_path) != ":memory:": # ensure parent folder exists

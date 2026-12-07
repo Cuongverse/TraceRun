@@ -1,11 +1,19 @@
 import json
-from .cache import ToolCache
 from typing import Any
+
 from pydantic import ValidationError
 
 from src.telemetry.models import FailureMode, SpanType
 from src.telemetry.tracer import Tracer
-from .guardrails import RuntimeConfig, ToolCall, ToolName, ToolTimeoutError
+
+from .cache import ToolCache
+from .guardrails import (
+    RuntimeConfig,
+    SandboxViolationError,
+    ToolCall,
+    ToolName,
+    ToolTimeoutError,
+)
 from .llm_client import LLMClient
 from .tools import WorkspaceTools
 
@@ -77,7 +85,7 @@ async def run_agent(task_prompt: str, tools: WorkspaceTools, llm: LLMClient, tra
         except ToolTimeoutError:
             failure_mode = FailureMode.TOOL_TIMEOUT
             break
-        except Exception as exc:
+        except (SandboxViolationError, FileNotFoundError, KeyError, OSError, ValueError) as exc:
             result = f"ERROR: {type(exc).__name__}: {exc}"
 
         messages.append({"role": "assistant", "content": resp.content})

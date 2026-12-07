@@ -2,6 +2,7 @@ import hashlib
 import json
 from typing import Any
 
+
 class ToolCache:
     def __init__(self) -> None:
         self._store: dict[str, Any] = {}
